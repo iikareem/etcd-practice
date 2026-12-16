@@ -35,7 +35,7 @@ Each step is small and has a clear outcome.
 
 - [x] Step 1: Watch keys
 - [x] Step 2: Leases and compare-and-swap
-- [ ] Step 3: Distributed lock
+- [x] Step 3: Distributed lock
 - [ ] Step 4: Leader election
 - [ ] Step 5: Watch from a revision
 - [ ] Step 6: Build your own election
@@ -97,6 +97,18 @@ node 02-lease/elect.js node-2
 node 02-lease/elect.js node-3
 ```
 
+**Step 3: Distributed lock**
+
+Five workers increment a shared counter 5 times each (expected result: 25). Delete the `counter` key between runs.
+
+```bash
+# Without a lock: increments get lost
+for i in 1 2 3 4 5; do node 03-lock/counter-unsafe.js worker-$i & done; wait
+
+# With a lock: always 25
+for i in 1 2 3 4 5; do node 03-lock/counter-locked.js worker-$i & done; wait
+```
+
 ## Project Structure
 
 ```
@@ -109,7 +121,10 @@ node 02-lease/elect.js node-3
 │   ├── service.js       # registers itself with a 5s lease and keeps it alive
 │   ├── monitor.js       # shows services going up and down
 │   ├── claim.js         # claims 'leader' with compare-and-swap
-│   └── elect.js         # lease + CAS + watch: automatic failover
+│   └── elect.js         # lease + CAS + watch: automatic failover with fencing token
+├── 03-lock/
+│   ├── counter-unsafe.js   # read-modify-write without a lock: lost updates
+│   └── counter-locked.js   # same, inside a distributed lock: always correct
 └── package.json
 ```
 
