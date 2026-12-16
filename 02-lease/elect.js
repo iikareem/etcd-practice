@@ -1,5 +1,7 @@
 // Leader election by hand: lease + compare-and-swap + watch.
 // Losers watch the 'leader' key and try again the moment it is deleted.
+// Each new leader gets a fencing token: the revision at which it created the 'leader' key.
+// The token only goes up, so a newer leader always has a bigger token than an older one.
 // Run the same file several times: node 02-lease/elect.js node-1
 
 import { Etcd3 } from 'etcd3';
@@ -12,6 +14,7 @@ const time = () => new Date().toLocaleTimeString();
 const log = (msg) => console.log(`[${time()}] ${id}: ${msg}`);
 
 const lease = client.lease(TTL_SECONDS);
+let fencingToken = null;
 
 lease.on('lost', () => {
   log('lost the lease, exiting');
@@ -26,16 +29,18 @@ async function tryClaim() {
     .commit();
 
   if (result.succeeded) {
-    log('I am the LEADER');
+    // The transaction's revision is the revision at which our 'leader' key was created.
+    fencingToken = result.header.revision;
+    log(`I am the LEADER (fencing token ${fencingToken})`);
   } else {
-    const current = result.responses[0].response_range.kvs[0].value.toString();
-    log(`waiting, leader is ${current}`);
+    const current = result.responses[0].response_range.kvs[0];
+    log(`waiting, leader is ${current.value.toString()} (fencing token ${current.create_revision})`);
   }
   return result.succeeded;
 }
 
 function doLeaderWork() {
-  setInterval(() => log('doing leader work...'), 2000);
+  setInterval(() => log(`doing leader work with fencing token ${fencingToken}...`), 2000);
 }
 
 // 1. Start watching BEFORE claiming, so a delete can't slip through the gap.
