@@ -1,0 +1,13 @@
+{
+  "name": "etcd-practice",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hands-on lab for learning distributed coordination with etcd and Node.js",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "etcd3": "1.1.2"
+  }
+}
