@@ -34,7 +34,7 @@ Each step is small and has a clear outcome.
 ## Progress
 
 - [x] Step 1: Watch keys
-- [ ] Step 2: Leases and compare-and-swap
+- [x] Step 2: Leases and compare-and-swap
 - [ ] Step 3: Distributed lock
 - [ ] Step 4: Leader election
 - [ ] Step 5: Watch from a revision
@@ -72,11 +72,29 @@ Stop everything with `docker compose down`, or `docker compose down -v` to also 
 
 ## Running a Step
 
-Each step lives in its own folder and runs as separate Node processes. For step 1:
+Each step lives in its own folder and runs as separate Node processes. Start any watcher or monitor first, then run the others in separate terminals.
+
+**Step 1: Watch keys**
 
 ```bash
 node 01-watch/watcher.js    # terminal 1: start watching first
 node 01-watch/writer.js     # terminal 2: make changes
+```
+
+**Step 2: Leases and compare-and-swap**
+
+```bash
+# Leases: stop a service with Ctrl+C (instant) or kill -9 (after the 5s TTL)
+node 02-lease/monitor.js
+node 02-lease/service.js node-1
+
+# Compare-and-swap: only one process can claim the 'leader' key
+for i in 1 2 3 4 5; do node 02-lease/claim.js racer-$i & done; wait
+
+# Hand-built leader election: kill the leader and another takes over
+node 02-lease/elect.js node-1
+node 02-lease/elect.js node-2
+node 02-lease/elect.js node-3
 ```
 
 ## Project Structure
@@ -87,6 +105,11 @@ node 01-watch/writer.js     # terminal 2: make changes
 ├── 01-watch/
 │   ├── watcher.js       # prints every change under config/
 │   └── writer.js        # puts, updates and deletes keys under config/
+├── 02-lease/
+│   ├── service.js       # registers itself with a 5s lease and keeps it alive
+│   ├── monitor.js       # shows services going up and down
+│   ├── claim.js         # claims 'leader' with compare-and-swap
+│   └── elect.js         # lease + CAS + watch: automatic failover
 └── package.json
 ```
 
