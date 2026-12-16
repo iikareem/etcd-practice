@@ -22,45 +22,72 @@ Each step is small and has a clear outcome.
 
 | # | Step | Outcome |
 |---|---|---|
-| 1 | **Run etcd locally:** `put`, `get`, `watch` with `etcdctl` | etcd is a key-value store that notifies on change |
+| 1 | **Watch keys:** a Node watcher reacts to changes made by a writer or the UI | etcd is a key-value store that notifies on change |
 | 2 | **Leases and compare-and-swap:** TTL keys and conditional writes | Understand the building blocks of locks and elections |
 | 3 | **Distributed lock:** multiple processes, one critical section | Mutual exclusion across processes |
 | 4 | **Leader election:** same script, multiple processes | Failover behavior and the TTL tradeoff |
-| 5 | **Config watcher:** a Node.js app reacting to key changes | How real applications consume etcd |
+| 5 | **Watch from a revision:** catch up on changes missed while offline | How controllers recover after a restart |
 | 6 | **Build your own election:** using only leases and transactions | How the abstractions work internally |
 | 7 | **Quorum and failure:** 3-node cluster, kill 1, then 2 | Why writes stop without a majority |
 | 8 | **Connect the dots:** Kubernetes leases, Kafka KRaft | Recognize the same patterns in production systems |
 
 ## Progress
 
-- [ ] Step 1: Run etcd locally
+- [x] Step 1: Watch keys
 - [ ] Step 2: Leases and compare-and-swap
 - [ ] Step 3: Distributed lock
 - [ ] Step 4: Leader election
-- [ ] Step 5: Config watcher
+- [ ] Step 5: Watch from a revision
 - [ ] Step 6: Build your own election
 - [ ] Step 7: Quorum and failure
 - [ ] Step 8: Connect the dots
 
 ## Prerequisites
 
-- macOS or Linux
-- [etcd](https://etcd.io/docs/latest/install/) (`brew install etcd` installs both `etcd` and `etcdctl`)
+- [Docker](https://www.docker.com) with Docker Compose
 - [Node.js](https://nodejs.org) 18+
-- [`etcd3`](https://www.npmjs.com/package/etcd3), the Node.js client library
 
 ## Getting Started
 
-Start a single etcd node:
+Start etcd and the web UI:
 
 ```bash
-etcd
+docker compose up -d
 ```
 
-Check that it is running:
+Install dependencies (the [`etcd3`](https://www.npmjs.com/package/etcd3) client):
 
 ```bash
-etcdctl endpoint health
+npm install
+```
+
+Open the UI at [http://localhost:8002](http://localhost:8002) and add a connection with host `etcd` and port `2379`. The UI runs inside Docker, so it reaches etcd by its service name rather than `localhost`.
+
+| Service | Purpose | Address |
+|---|---|---|
+| etcd | Single etcd node (v3.6) | `localhost:2379` |
+| etcd-workbench | Web UI for browsing and editing keys | [localhost:8002](http://localhost:8002) |
+
+Stop everything with `docker compose down`, or `docker compose down -v` to also delete the data.
+
+## Running a Step
+
+Each step lives in its own folder and runs as separate Node processes. For step 1:
+
+```bash
+node 01-watch/watcher.js    # terminal 1: start watching first
+node 01-watch/writer.js     # terminal 2: make changes
+```
+
+## Project Structure
+
+```
+.
+├── docker-compose.yml   # etcd + etcd-workbench UI
+├── 01-watch/
+│   ├── watcher.js       # prints every change under config/
+│   └── writer.js        # puts, updates and deletes keys under config/
+└── package.json
 ```
 
 ## Resources
