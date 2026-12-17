@@ -40,7 +40,7 @@ Each step is small and has a clear outcome. For each concept, it is built **by h
 - [x] Step 2: Leases and compare-and-swap
 - [x] Step 3: Distributed lock (library)
 - [x] Step 4: Distributed lock (by hand)
-- [ ] Step 5: Leader election (library)
+- [x] Step 5: Leader election (library)
 - [ ] Step 6: Election with a queue (by hand)
 - [ ] Step 7: Watch from a revision
 - [ ] Step 8: Raft cluster
@@ -123,6 +123,15 @@ Same counter, using a hand-built lock that watches for the release instead of re
 for i in 1 2 3 4 5; do node 04-my-lock/counter.js worker-$i & done; wait
 ```
 
+**Step 5: Leader election (library)**
+
+Each node writes its own key and waits in line: only the next node wakes up when the leader goes away. `queue.js` only displays the line; the election works without it.
+
+```bash
+node 05-campaign/queue.js                                          # terminal 1: watch the queue
+for i in 1 2 3; do node 05-campaign/elect.js node-$i & done; wait  # terminal 2
+```
+
 ## Project Structure
 
 ```
@@ -142,6 +151,9 @@ for i in 1 2 3 4 5; do node 04-my-lock/counter.js worker-$i & done; wait
 ├── 04-my-lock/
 │   ├── my-lock.js       # lock by hand: lease + CAS + watch (no polling)
 │   └── counter.js       # the counter using my-lock.js
+├── 05-campaign/
+│   ├── elect.js         # leader election with the library's campaign() (queue-based)
+│   └── queue.js         # monitor: prints the election queue ordered by create revision
 └── package.json
 ```
 
