@@ -42,7 +42,7 @@ Each step is small and has a clear outcome. For each concept, it is built **by h
 - [x] Step 4: Distributed lock (by hand)
 - [x] Step 5: Leader election (library)
 - [x] ~~Step 6: Election with a queue (by hand)~~ (optional, skipped: covered by step 5)
-- [ ] Step 7: Watch from a revision
+- [x] Step 7: Watch from a revision
 - [ ] Step 8: Raft cluster
 - [ ] Step 9: Quorum and failure
 - [ ] Step 10: Connect the dots
@@ -132,6 +132,19 @@ node 05-campaign/queue.js                                          # terminal 1:
 for i in 1 2 3; do node 05-campaign/elect.js node-$i & done; wait  # terminal 2
 ```
 
+**Step 7: Watch from a revision**
+
+The watcher saves the last revision it processed and resumes from it after a restart, so nothing is missed. If that history was compacted, it reloads the current state (LIST) and watches from there, like Kubernetes after `410 Gone`.
+
+```bash
+node 07-resume-watch/watcher.js     # start, then Ctrl+C
+node 01-watch/writer.js             # change keys while the watcher is down
+node 07-resume-watch/watcher.js     # restart: replays every missed change
+
+# Too old: stop the watcher, run the writer, compact the history, then restart the watcher
+node 07-resume-watch/compact.js
+```
+
 ## Project Structure
 
 ```
@@ -154,6 +167,9 @@ for i in 1 2 3; do node 05-campaign/elect.js node-$i & done; wait  # terminal 2
 ├── 05-campaign/
 │   ├── elect.js         # leader election with the library's campaign() (queue-based)
 │   └── queue.js         # monitor: prints the election queue ordered by create revision
+├── 07-resume-watch/
+│   ├── watcher.js       # list + watch from the last revision, relist when compacted
+│   └── compact.js       # compacts etcd's history to trigger "too old"
 └── package.json
 ```
 
