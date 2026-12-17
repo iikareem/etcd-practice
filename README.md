@@ -18,29 +18,35 @@ etcd is a strongly consistent, distributed key-value store that uses the Raft co
 
 ## Learning Path
 
-Each step is small and has a clear outcome.
+Each step is small and has a clear outcome. For each concept, it is built **by hand** first, then compared with the **library** version.
 
 | # | Step | Outcome |
 |---|---|---|
-| 1 | **Watch keys:** a Node watcher reacts to changes made by a writer or the UI | etcd is a key-value store that notifies on change |
-| 2 | **Leases and compare-and-swap:** TTL keys and conditional writes | Understand the building blocks of locks and elections |
-| 3 | **Distributed lock:** multiple processes, one critical section | Mutual exclusion across processes |
-| 4 | **Leader election:** same script, multiple processes | Failover behavior and the TTL tradeoff |
-| 5 | **Watch from a revision:** catch up on changes missed while offline | How controllers recover after a restart |
-| 6 | **Build your own election:** using only leases and transactions | How the abstractions work internally |
-| 7 | **Quorum and failure:** 3-node cluster, kill 1, then 2 | Why writes stop without a majority |
-| 8 | **Connect the dots:** Kubernetes leases, Kafka KRaft | Recognize the same patterns in production systems |
+| 1 | **Watch keys:** a Node watcher reacts to changes made by a writer or the UI | etcd pushes changes to watchers |
+| 2 | **Leases and compare-and-swap:** TTL keys, conditional writes, hand-built leader election with a fencing token | The building blocks of locks and elections |
+| 3 | **Distributed lock (library):** unsafe vs locked shared counter | Mutual exclusion across processes |
+| 4 | **Distributed lock (by hand):** CAS + lease + watch, no polling | How a lock waits without busy retries |
+| 5 | **Leader election (library):** `campaign()` compared with the hand-built version | What the abstraction does for you |
+| 6 | **Election with a queue (by hand):** each node watches only the one in front | Avoiding the thundering herd |
+| 7 | **Watch from a revision:** catch up on changes missed while offline | How controllers recover after a restart |
+| 8 | **Raft cluster:** run 3 etcd nodes, see etcd's own leader and Raft term from Node | Two elections at two levels: etcd's and the app's |
+| 9 | **Quorum and failure:** kill 1 node, then 2, while elections and locks are running | Why writes and lease renewals stop without a majority |
+| 10 | **Connect the dots:** Kubernetes Lease API, Kafka KRaft | Recognize the same patterns in production systems |
+| 11 | **Postgres HA with Patroni:** 3 Postgres nodes elect a primary through the etcd cluster; kill the primary | Leases, CAS, watch, quorum and self-fencing on a real database |
 
 ## Progress
 
 - [x] Step 1: Watch keys
 - [x] Step 2: Leases and compare-and-swap
-- [x] Step 3: Distributed lock
-- [ ] Step 4: Leader election
-- [ ] Step 5: Watch from a revision
-- [ ] Step 6: Build your own election
-- [ ] Step 7: Quorum and failure
-- [ ] Step 8: Connect the dots
+- [x] Step 3: Distributed lock (library)
+- [ ] Step 4: Distributed lock (by hand)
+- [ ] Step 5: Leader election (library)
+- [ ] Step 6: Election with a queue (by hand)
+- [ ] Step 7: Watch from a revision
+- [ ] Step 8: Raft cluster
+- [ ] Step 9: Quorum and failure
+- [ ] Step 10: Connect the dots
+- [ ] Step 11: Postgres HA with Patroni
 
 ## Prerequisites
 
@@ -134,4 +140,5 @@ for i in 1 2 3 4 5; do node 03-lock/counter-locked.js worker-$i & done; wait
 - [In Search of an Understandable Consensus Algorithm (Raft paper)](https://raft.github.io/raft.pdf)
 - [The Secret Lives of Data: Raft visualization](https://thesecretlivesofdata.com/raft/)
 - [Kubernetes: Coordinated Leader Election](https://kubernetes.io/docs/concepts/cluster-administration/coordinated-leader-election/)
+- [Patroni documentation](https://patroni.readthedocs.io/)
 - [KIP-500: Replace ZooKeeper with a Self-Managed Metadata Quorum](https://cwiki.apache.org/confluence/display/KAFKA/KIP-500%3A+Replace+ZooKeeper+with+a+Self-Managed+Metadata+Quorum)
