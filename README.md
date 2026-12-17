@@ -27,7 +27,7 @@ Each step is small and has a clear outcome. For each concept, it is built **by h
 | 3 | **Distributed lock (library):** unsafe vs locked shared counter | Mutual exclusion across processes |
 | 4 | **Distributed lock (by hand):** CAS + lease + watch, no polling | How a lock waits without busy retries |
 | 5 | **Leader election (library):** `campaign()` compared with the hand-built version | What the abstraction does for you |
-| 6 | **Election with a queue (by hand):** each node watches only the one in front | Avoiding the thundering herd |
+| 6 | *Optional:* **Election with a queue (by hand):** each node watches only the one in front | Avoiding the thundering herd. Skipped: covered by step 5 (running `campaign()`, the queue monitor and reading the library source) |
 | 7 | **Watch from a revision:** catch up on changes missed while offline | How controllers recover after a restart |
 | 8 | **Raft cluster:** run 3 etcd nodes, see etcd's own leader and Raft term from Node | Two elections at two levels: etcd's and the app's |
 | 9 | **Quorum and failure:** kill 1 node, then 2, while elections and locks are running | Why writes and lease renewals stop without a majority |
@@ -41,7 +41,7 @@ Each step is small and has a clear outcome. For each concept, it is built **by h
 - [x] Step 3: Distributed lock (library)
 - [x] Step 4: Distributed lock (by hand)
 - [x] Step 5: Leader election (library)
-- [ ] Step 6: Election with a queue (by hand)
+- [x] ~~Step 6: Election with a queue (by hand)~~ (optional, skipped: covered by step 5)
 - [ ] Step 7: Watch from a revision
 - [ ] Step 8: Raft cluster
 - [ ] Step 9: Quorum and failure
